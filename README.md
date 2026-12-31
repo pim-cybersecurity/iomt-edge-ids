@@ -124,6 +124,27 @@ AT1 feature fidelity vs CICIoMT2024 CSV · AT2 detection on replayed attack pcap
 AT3 p99 ≤ 50 ms at 1,000–5,000 pps · AT4 72 h soak with ESP32 traffic. `tests/` covers the API and extractor;
 AT1–AT4 are run on the gateway with `scripts/replay.sh`.
 
+## Acceptance tests (Appendix ฉ) — reference run
+`tests/acceptance/` contains the runnable acceptance tests; `results/at_x86/` holds a complete reference run
+(Intel Xeon 2.3 GHz, 2 vCPU) on 200k-packet slices of the CICIoMT2024 *test* pcaps plus a 60-minute soak.
+
+| test | what is measured | x86 reference result |
+|---|---|---|
+| AT1 `run_at.py` | 10-packet windows from pcap vs official CSV rows (Pearson r, 21 files) | 4/30 features ≥ 0.95 → CSV-trained models **cannot** be used on live traffic directly |
+| AT2 `run_at.py`, `refit_pcap_domain.py` | recall / FPR on replayed attack pcaps; models re-fitted in the pcap domain (`models_pcap/`) | HYB: recall 97.6 % (micro), FPR 1.8 %; DoS/DDoS/Recon ≥ 95 % incl. LOTO zero-day; ARP-spoofing / MQTT-malformed below |
+| AT3 `run_at.py` | end-to-end latency at paced 1k / 2k / 5k pps, max sustainable rate | p99 ≈ 2 ms (SHAP on every alert), 6.4k pps max with SHAP, 33k pps without |
+| AT4 `soak.py` | continuous run, RSS / CPU / p99 / API availability, attack bursts | see `results/at_x86/at4_soak_summary.json` |
+
+Projected Pi 5 / Jetson figures in `results/at_x86/at3_projection_pi5_jetson.json` are **analytical projections** (Geekbench 6 ratio × κ, same
+method as the report) — replace them by running the same scripts on the device:
+```bash
+python3 tests/acceptance/run_at.py --pcaps /path/to/at_pcaps --out results/at_pi5
+python3 tests/acceptance/refit_pcap_domain.py --pcaps /path/to/at_pcaps --out results/at_pi5
+python3 tests/acceptance/soak.py --pcaps /path/to/at_pcaps --minutes 4320 --model-dir models_pcap --out results/at_pi5
+```
+`at_pcaps/` = first 200,000 packets of each CICIoMT2024 test pcap (`tcpdump -r X.pcap -w X.200k.pcap -c 200000`) and the first 4,000 rows of each CSV in `csv_head/`.
+For deployment use `--model-dir models_pcap` (gateway-extractor domain) and re-freeze τ on local benign traffic (`POST /config/refreeze`).
+
 ## Data & ethics
 Only the public CICIoMT2024 dataset (Canadian Institute for Cybersecurity) and simulated sensors are used.
 No patient data leaves the gateway; see the data-governance plan (Appendix ง of the report).
