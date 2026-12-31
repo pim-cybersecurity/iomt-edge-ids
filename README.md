@@ -10,6 +10,7 @@ Flask API · streaming detector · Node-RED real-time dashboard · ESP32 sensor 
 [![Flask](https://img.shields.io/badge/API-Flask-000000.svg?logo=flask)](https://flask.palletsprojects.com/)
 [![Node-RED](https://img.shields.io/badge/dashboard-Node--RED-8F0000.svg?logo=nodered&logoColor=white)](https://nodered.org/)
 [![XGBoost](https://img.shields.io/badge/model-XGBoost%20%2B%20Autoencoder-orange.svg)](#model-bundle-fidelity-test-sample-266204-windows)
+[![Live dashboard](https://img.shields.io/badge/live%20dashboard-GitHub%20Pages-0ea5e9.svg?logo=github)](https://pim-cybersecurity.github.io/iomt-edge-ids/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Dataset: CICIoMT2024](https://img.shields.io/badge/dataset-CICIoMT2024-6f42c1.svg)](https://www.unb.ca/cic/datasets/iomt-dataset-2024.html)
 
@@ -26,6 +27,11 @@ The gateway scores each traffic window with the models and the **FPR-anchored fr
 report (eq. 3.4–3.8): XGBoost, a small Autoencoder, or the recommended **HYB-AE+XGB max-fusion**
 (recall 0.990, FPR 0.8 % under distribution shift, EZSI 0.864). Every alert carries the top-5 SHAP features,
 so an operator sees *why* a window was flagged (typically `IAT` and `rst_count`).
+
+## 🔴 Live dashboard (replay)
+**https://pim-cybersecurity.github.io/iomt-edge-ids/** — a self-contained copy of the gateway dashboard (`docs/dashboard_replay.html`) that replays the
+recorded 60-minute soak run and real HYB-AE+XGB decisions with SHAP on CICIoMT2024 windows (tabs: live monitor, alerts + SHAP, AT1–AT4 results).
+Only the clock and the ESP32 vitals are simulated; no detection figure is invented. The real Node-RED dashboard runs on the gateway at `http://<gateway>:1880/ui`.
 
 ## Architecture
 
