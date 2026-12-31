@@ -1,0 +1,703 @@
+[
+ {
+  "id": "tab1",
+  "type": "tab",
+  "label": "IoMT Edge IDS",
+  "disabled": false,
+  "info": ""
+ },
+ {
+  "id": "uitab",
+  "type": "ui_tab",
+  "name": "IoMT Edge IDS",
+  "icon": "dashboard",
+  "order": 1
+ },
+ {
+  "id": "uibase",
+  "type": "ui_base",
+  "theme": {
+   "name": "theme-light"
+  },
+  "site": {
+   "name": "IoMT Edge IDS",
+   "hideToolbar": "false",
+   "allowSwipe": "false",
+   "lockMenu": "false",
+   "allowTempTheme": "true",
+   "dateFormat": "DD/MM/YYYY",
+   "sizes": {
+    "sx": 48,
+    "sy": 48,
+    "gx": 6,
+    "gy": 6,
+    "cx": 6,
+    "cy": 6,
+    "px": 0,
+    "py": 0
+   }
+  }
+ },
+ {
+  "id": "broker",
+  "type": "mqtt-broker",
+  "name": "gateway",
+  "broker": "mosquitto",
+  "port": "1883",
+  "clientid": "nodered-dash",
+  "autoConnect": true,
+  "protocolVersion": "4",
+  "keepalive": "60",
+  "cleansession": true
+ },
+ {
+  "id": "g_status",
+  "type": "ui_group",
+  "name": "Gateway status",
+  "tab": "uitab",
+  "order": 1,
+  "disp": true,
+  "width": "6",
+  "collapse": false
+ },
+ {
+  "id": "g_live",
+  "type": "ui_group",
+  "name": "Live score",
+  "tab": "uitab",
+  "order": 2,
+  "disp": true,
+  "width": "10",
+  "collapse": false
+ },
+ {
+  "id": "g_alerts",
+  "type": "ui_group",
+  "name": "Recent alerts",
+  "tab": "uitab",
+  "order": 3,
+  "disp": true,
+  "width": "16",
+  "collapse": false
+ },
+ {
+  "id": "g_vitals",
+  "type": "ui_group",
+  "name": "IoMT vitals (ESP32)",
+  "tab": "uitab",
+  "order": 4,
+  "disp": true,
+  "width": "8",
+  "collapse": false
+ },
+ {
+  "id": "g_ctrl",
+  "type": "ui_group",
+  "name": "Controls",
+  "tab": "uitab",
+  "order": 5,
+  "disp": true,
+  "width": "6",
+  "collapse": false
+ },
+ {
+  "id": "mq_metrics",
+  "type": "mqtt in",
+  "z": "tab1",
+  "x": 120,
+  "y": 80,
+  "wires": [
+   [
+    "parse_m"
+   ]
+  ],
+  "name": "iomt/metrics",
+  "topic": "iomt/metrics",
+  "qos": "0",
+  "datatype": "auto-detect",
+  "broker": "broker"
+ },
+ {
+  "id": "parse_m",
+  "type": "json",
+  "z": "tab1",
+  "x": 300,
+  "y": 80,
+  "wires": [
+   [
+    "f_metrics"
+   ]
+  ],
+  "name": "",
+  "property": "payload",
+  "action": "obj",
+  "pretty": false
+ },
+ {
+  "id": "f_metrics",
+  "type": "function",
+  "z": "tab1",
+  "x": 480,
+  "y": 80,
+  "wires": [
+   [
+    "ga_rate"
+   ],
+   [
+    "g_p99"
+   ],
+   [
+    "g_temp"
+   ],
+   [
+    "ch_score"
+   ],
+   [
+    "txt_mode"
+   ]
+  ],
+  "name": "split metrics",
+  "outputs": 5,
+  "func": "const m=msg.payload;\nreturn [{payload:Math.round(m.alert_rate*1000)/10},{payload:Math.round(m.latency_ms_p99*100)/100},{payload:m.cpu_temp_c||0},{payload:m.last_score,topic:'score'},{payload:`${m.mode}  τ=${m.tau.toFixed(3)}  windows=${m.windows}  alerts=${m.alerts}`}];"
+ },
+ {
+  "id": "ga_rate",
+  "type": "ui_gauge",
+  "z": "tab1",
+  "x": 720,
+  "y": 40,
+  "wires": [],
+  "name": "alert rate",
+  "group": "g_status",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "gtype": "gage",
+  "title": "Alert rate (%)",
+  "label": "%",
+  "format": "{{value}}",
+  "min": 0,
+  "max": "100",
+  "colors": [
+   "#00b500",
+   "#e6e600",
+   "#ca3838"
+  ],
+  "seg1": "2",
+  "seg2": "10"
+ },
+ {
+  "id": "g_p99",
+  "type": "ui_gauge",
+  "z": "tab1",
+  "x": 720,
+  "y": 90,
+  "wires": [],
+  "name": "p99",
+  "group": "g_status",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "gtype": "gage",
+  "title": "Latency p99 (ms)",
+  "label": "ms",
+  "format": "{{value}}",
+  "min": 0,
+  "max": "60",
+  "colors": [
+   "#00b500",
+   "#e6e600",
+   "#ca3838"
+  ],
+  "seg1": "20",
+  "seg2": "50"
+ },
+ {
+  "id": "g_temp",
+  "type": "ui_gauge",
+  "z": "tab1",
+  "x": 720,
+  "y": 140,
+  "wires": [],
+  "name": "temp",
+  "group": "g_status",
+  "order": 3,
+  "width": 0,
+  "height": 0,
+  "gtype": "gage",
+  "title": "CPU temp (°C)",
+  "label": "°C",
+  "format": "{{value}}",
+  "min": 0,
+  "max": "90",
+  "colors": [
+   "#00b500",
+   "#e6e600",
+   "#ca3838"
+  ],
+  "seg1": "60",
+  "seg2": "75"
+ },
+ {
+  "id": "ch_score",
+  "type": "ui_chart",
+  "z": "tab1",
+  "x": 720,
+  "y": 200,
+  "wires": [],
+  "name": "score",
+  "group": "g_live",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "label": "Fusion score vs frozen τ",
+  "chartType": "line",
+  "legend": "false",
+  "xformat": "HH:mm:ss",
+  "interpolate": "linear",
+  "nodata": "waiting for windows…",
+  "dot": false,
+  "ymin": "0",
+  "ymax": "1",
+  "removeOlder": "5",
+  "removeOlderPoints": "600",
+  "removeOlderUnit": "60",
+  "cutout": 0,
+  "useOneColor": false,
+  "colors": [
+   "#1f4e79",
+   "#f26419"
+  ],
+  "outputs": 1
+ },
+ {
+  "id": "txt_mode",
+  "type": "ui_text",
+  "z": "tab1",
+  "x": 720,
+  "y": 250,
+  "wires": [],
+  "group": "g_status",
+  "order": 4,
+  "width": 0,
+  "height": 0,
+  "name": "model",
+  "label": "Model",
+  "format": "{{msg.payload}}",
+  "layout": "col-center"
+ },
+ {
+  "id": "mq_alerts",
+  "type": "mqtt in",
+  "z": "tab1",
+  "x": 120,
+  "y": 340,
+  "wires": [
+   [
+    "parse_a"
+   ]
+  ],
+  "name": "iomt/alerts",
+  "topic": "iomt/alerts",
+  "qos": "1",
+  "datatype": "auto-detect",
+  "broker": "broker"
+ },
+ {
+  "id": "parse_a",
+  "type": "json",
+  "z": "tab1",
+  "x": 300,
+  "y": 340,
+  "wires": [
+   [
+    "f_alert"
+   ]
+  ],
+  "name": "",
+  "property": "payload",
+  "action": "obj",
+  "pretty": false
+ },
+ {
+  "id": "f_alert",
+  "type": "function",
+  "z": "tab1",
+  "x": 480,
+  "y": 340,
+  "wires": [
+   [
+    "tbl"
+   ],
+   [
+    "toast"
+   ],
+   [
+    "notify"
+   ]
+  ],
+  "name": "format alert",
+  "outputs": 3,
+  "func": "const a=msg.payload; const top=(a.explanation||[]).map(e=>e.feature).slice(0,3).join(', ');\nconst row={time:new Date(a.ts*1000).toLocaleTimeString(),score:a.score.toFixed(3),p_xgb:a.p_xgb.toFixed(3),ae_pct:a.ae_pct.toFixed(3),top_features:top,source:a.source||''};\nlet rows=flow.get('alerts')||[]; rows.unshift(row); rows=rows.slice(0,50); flow.set('alerts',rows);\nreturn [{payload:rows},{payload:`ALERT score ${row.score} (${top})`},{payload:`[IoMT IDS] alert ${row.time} score=${row.score} top=${top}`}];"
+ },
+ {
+  "id": "tbl",
+  "type": "ui_table",
+  "z": "tab1",
+  "x": 720,
+  "y": 320,
+  "wires": [],
+  "group": "g_alerts",
+  "name": "alerts",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "columns": [
+   {
+    "field": "time",
+    "title": "Time",
+    "width": "12%",
+    "align": "left",
+    "formatter": "plaintext"
+   },
+   {
+    "field": "score",
+    "title": "Score",
+    "width": "10%",
+    "align": "center",
+    "formatter": "plaintext"
+   },
+   {
+    "field": "p_xgb",
+    "title": "p(XGB)",
+    "width": "10%",
+    "align": "center",
+    "formatter": "plaintext"
+   },
+   {
+    "field": "ae_pct",
+    "title": "AE pct",
+    "width": "10%",
+    "align": "center",
+    "formatter": "plaintext"
+   },
+   {
+    "field": "top_features",
+    "title": "Top SHAP features",
+    "width": "44%",
+    "align": "left",
+    "formatter": "plaintext"
+   },
+   {
+    "field": "source",
+    "title": "Source",
+    "width": "14%",
+    "align": "left",
+    "formatter": "plaintext"
+   }
+  ],
+  "outputs": 0,
+  "cts": false
+ },
+ {
+  "id": "toast",
+  "type": "ui_toast",
+  "z": "tab1",
+  "x": 720,
+  "y": 380,
+  "wires": [],
+  "position": "top right",
+  "displayTime": "4",
+  "highlight": "red",
+  "sendall": true,
+  "outputs": 0,
+  "ok": "OK",
+  "cancel": "",
+  "raw": false,
+  "topic": "",
+  "name": "toast"
+ },
+ {
+  "id": "notify",
+  "type": "debug",
+  "z": "tab1",
+  "x": 720,
+  "y": 430,
+  "wires": [],
+  "name": "→ LINE/e-mail/syslog (configure)",
+  "active": true,
+  "tosidebar": true,
+  "console": true,
+  "tostatus": false,
+  "complete": "payload"
+ },
+ {
+  "id": "mq_vitals",
+  "type": "mqtt in",
+  "z": "tab1",
+  "x": 120,
+  "y": 520,
+  "wires": [
+   [
+    "parse_v"
+   ]
+  ],
+  "name": "iomt/vitals/#",
+  "topic": "iomt/vitals/#",
+  "qos": "0",
+  "datatype": "auto-detect",
+  "broker": "broker"
+ },
+ {
+  "id": "parse_v",
+  "type": "json",
+  "z": "tab1",
+  "x": 300,
+  "y": 520,
+  "wires": [
+   [
+    "f_v"
+   ]
+  ],
+  "name": "",
+  "property": "payload",
+  "action": "obj",
+  "pretty": false
+ },
+ {
+  "id": "f_v",
+  "type": "function",
+  "z": "tab1",
+  "x": 480,
+  "y": 520,
+  "wires": [
+   [
+    "ch_spo2"
+   ],
+   [
+    "ch_hr"
+   ],
+   [
+    "ch_temp"
+   ]
+  ],
+  "name": "split vitals",
+  "outputs": 3,
+  "func": "const v=msg.payload; if(typeof v!=='object') return [null,null,null];\nreturn [{payload:v.spo2,topic:v.device},{payload:v.hr,topic:v.device},{payload:v.temp_c,topic:v.device}];"
+ },
+ {
+  "id": "ch_spo2",
+  "type": "ui_chart",
+  "z": "tab1",
+  "x": 720,
+  "y": 500,
+  "wires": [],
+  "name": "SpO2 (%)",
+  "group": "g_vitals",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "label": "SpO2 (%)",
+  "chartType": "line",
+  "legend": "true",
+  "xformat": "HH:mm:ss",
+  "interpolate": "linear",
+  "nodata": "",
+  "dot": false,
+  "ymin": "",
+  "ymax": "",
+  "removeOlder": "5",
+  "removeOlderPoints": "600",
+  "removeOlderUnit": "60",
+  "cutout": 0,
+  "useOneColor": false,
+  "colors": [
+   "#1f4e79",
+   "#2e86ab",
+   "#f6ae2d"
+  ],
+  "outputs": 1
+ },
+ {
+  "id": "ch_hr",
+  "type": "ui_chart",
+  "z": "tab1",
+  "x": 720,
+  "y": 550,
+  "wires": [],
+  "name": "Heart rate (bpm)",
+  "group": "g_vitals",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "label": "Heart rate (bpm)",
+  "chartType": "line",
+  "legend": "true",
+  "xformat": "HH:mm:ss",
+  "interpolate": "linear",
+  "nodata": "",
+  "dot": false,
+  "ymin": "",
+  "ymax": "",
+  "removeOlder": "5",
+  "removeOlderPoints": "600",
+  "removeOlderUnit": "60",
+  "cutout": 0,
+  "useOneColor": false,
+  "colors": [
+   "#1f4e79",
+   "#2e86ab",
+   "#f6ae2d"
+  ],
+  "outputs": 1
+ },
+ {
+  "id": "ch_temp",
+  "type": "ui_chart",
+  "z": "tab1",
+  "x": 720,
+  "y": 600,
+  "wires": [],
+  "name": "Temperature (°C)",
+  "group": "g_vitals",
+  "order": 3,
+  "width": 0,
+  "height": 0,
+  "label": "Temperature (°C)",
+  "chartType": "line",
+  "legend": "true",
+  "xformat": "HH:mm:ss",
+  "interpolate": "linear",
+  "nodata": "",
+  "dot": false,
+  "ymin": "",
+  "ymax": "",
+  "removeOlder": "5",
+  "removeOlderPoints": "600",
+  "removeOlderUnit": "60",
+  "cutout": 0,
+  "useOneColor": false,
+  "colors": [
+   "#1f4e79",
+   "#2e86ab",
+   "#f6ae2d"
+  ],
+  "outputs": 1
+ },
+ {
+  "id": "btn_api",
+  "type": "ui_button",
+  "z": "tab1",
+  "x": 120,
+  "y": 660,
+  "wires": [
+   [
+    "http_m"
+   ]
+  ],
+  "name": "refresh metrics",
+  "group": "g_ctrl",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "passthru": false,
+  "label": "Refresh from API",
+  "tooltip": "",
+  "color": "",
+  "bgcolor": "",
+  "icon": "refresh",
+  "payload": "",
+  "payloadType": "str",
+  "topic": "",
+  "topicType": "str"
+ },
+ {
+  "id": "http_m",
+  "type": "http request",
+  "z": "tab1",
+  "x": 330,
+  "y": 660,
+  "wires": [
+   [
+    "dbg_m"
+   ]
+  ],
+  "name": "GET /metrics",
+  "method": "GET",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "http://detector-api:5000/metrics",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "authType": ""
+ },
+ {
+  "id": "dbg_m",
+  "type": "debug",
+  "z": "tab1",
+  "x": 540,
+  "y": 660,
+  "wires": [],
+  "name": "metrics",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "complete": "payload"
+ },
+ {
+  "id": "inj_mode",
+  "type": "ui_dropdown",
+  "z": "tab1",
+  "x": 120,
+  "y": 720,
+  "wires": [
+   [
+    "set_mode"
+   ]
+  ],
+  "name": "",
+  "label": "Detector mode (display)",
+  "tooltip": "",
+  "place": "Select option",
+  "group": "g_ctrl",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "passthru": true,
+  "multiple": false,
+  "options": [
+   {
+    "label": "HYB-AE+XGB (recommended)",
+    "value": "HYB-AE+XGB",
+    "type": "str"
+   },
+   {
+    "label": "XGB",
+    "value": "XGB",
+    "type": "str"
+   },
+   {
+    "label": "AE",
+    "value": "AE",
+    "type": "str"
+   }
+  ],
+  "payload": "",
+  "topic": "mode",
+  "topicType": "str"
+ },
+ {
+  "id": "set_mode",
+  "type": "function",
+  "z": "tab1",
+  "x": 330,
+  "y": 720,
+  "wires": [
+   []
+  ],
+  "name": "store mode",
+  "func": "flow.set('mode',msg.payload); return null;",
+  "outputs": 1
+ }
+]
