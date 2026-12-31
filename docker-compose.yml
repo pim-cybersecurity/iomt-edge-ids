@@ -1,0 +1,22 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes: ["./scripts/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+  detector-api:
+    build: .
+    command: python3 -m detector.api --model-dir models --mode HYB-AE+XGB --port 5000
+    ports: ["5000:5000"]
+    volumes: ["./data:/app/data"]
+  detector-stream:
+    build: .
+    command: python3 -m detector.detector --csv data/sample_windows.csv --mqtt mosquitto --api http://detector-api:5000 --interval 0.5
+    depends_on: [mosquitto, detector-api]
+    volumes: ["./data:/app/data"]
+  node-red:
+    image: nodered/node-red:3.1
+    ports: ["1880:1880"]
+    volumes: ["./node-red:/data/flows_src:ro", "nodered_data:/data"]
+    environment: ["FLOWS=flows.json"]
+    depends_on: [mosquitto]
+volumes: { nodered_data: {} }

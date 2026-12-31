@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "IoMT Edge IDS: Flask / Node-RED edge intrusion detection for IoMT"
+type: software
+authors:
+  - family-names: Monsakul
+    given-names: Annop
+    affiliation: "Panyapiwat Institute of Management, Faculty of Engineering and Technology"
+version: 1.0.0
+date-released: 2026-12-31
+license: MIT
+repository-code: "https://github.com/pim-cybersecurity/iomt-edge-ids"
+keywords: [IoMT, intrusion detection, edge computing, XGBoost, autoencoder, CICIoMT2024, Node-RED, Flask]

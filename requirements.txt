@@ -1,0 +1,8 @@
+numpy>=1.26,<2.3
+xgboost>=2.0
+flask>=3.0
+paho-mqtt>=1.6,<2.0
+scapy>=2.5
+requests>=2.31
+shap>=0.44
+scikit-learn>=1.4   # only needed for detector/train_export.py
